@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursor × CoffeeHead · Project Intro Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Serif+SC:wght@300;400;500&family=Noto+Sans+SC:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ===========================================
+       THEME TOKENS - MONOCHROME / IVORY LEDGER
+       =========================================== */
+    :root {
+      --stage-bg: #11110f;
+      --slide-bg: #fafadf;
+      --paper: #fafadf;
+      --paper-deep: #f2f2d2;
+      --paper-warm: #f5f0e4;
+      --ink: #191915;
+      --ink-soft: #5f5f55;
+      --ink-faint: #8b8b80;
+      --line: rgba(25, 25, 21, 0.86);
+      --line-soft: rgba(25, 25, 21, 0.18);
+      --font-display: "Jost", "Noto Sans SC", sans-serif;
+      --font-body: "Jost", "Noto Sans SC", sans-serif;
+      --font-serif: "Lora", "Noto Serif SC", serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920x1080 and scaled as a whole.
+       =========================================== */
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--stage-bg, #000);
+    }
+
+    .deck-viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--stage-bg, #000);
+    }
+
+    .deck-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform-origin: 0 0;
+      background: var(--slide-bg, #fff);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .deck-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 1000;
+    }
+
+    @media print {
+      html,
+      body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+      }
+
+      .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .deck-controls {
+        display: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+
+    /* ===========================================
+       TYPOGRAPHY AND CHROME
+       =========================================== */
+    * { box-sizing: border-box; }
+    body {
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide {
+      padding: 86px 116px 76px 172px;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      left: 86px;
+      top: 70px;
+      bottom: 70px;
+      width: 1px;
+      background: var(--line);
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(25,25,21,0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(25,25,21,0.026) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.42), transparent 74%);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 {
+      font-family: var(--font-display);
+      font-weight: 200;
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+    h1 { font-size: 142px; line-height: 0.88; }
+    h2 { font-size: 100px; line-height: 0.96; }
+    h3 {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      line-height: 1.18;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    p {
+      font-size: 27px;
+      line-height: 1.43;
+      font-weight: 300;
+      color: var(--ink-soft);
+    }
+
+    .kicker, .page, .mono, .label-row {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .page {
+      position: absolute;
+      left: 40px;
+      bottom: 78px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      width: 100%;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal:nth-child(2) { transition-delay: 0.08s; }
+    .reveal:nth-child(3) { transition-delay: 0.16s; }
+    .reveal:nth-child(4) { transition-delay: 0.24s; }
+    .reveal:nth-child(5) { transition-delay: 0.32s; }
+
+    /* ===========================================
+       COMPONENTS
+       =========================================== */
+    .frame {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+    .frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 72px;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .rule { height: 1px; background: var(--line); }
+    .note-block {
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 58px;
+      position: relative;
+      z-index: 2;
+    }
+    .number-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      position: relative;
+      z-index: 2;
+    }
+    .number-card {
+      min-height: 280px;
+      padding: 30px 28px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(245,240,228,0.42);
+    }
+    .num {
+      font-family: var(--font-display);
+      font-size: 92px;
+      line-height: 0.9;
+      font-weight: 200;
+      color: var(--ink);
+    }
+    .card-title {
+      margin-top: 26px;
+      font-family: var(--font-serif);
+      font-size: 30px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .card-copy {
+      margin-top: 16px;
+      font-size: 21px;
+      line-height: 1.38;
+    }
+    .line-list {
+      border-top: 1px solid var(--line);
+      position: relative;
+      z-index: 2;
+    }
+    .line-item {
+      display: grid;
+      grid-template-columns: 94px 1fr;
+      gap: 26px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .line-item p {
+      font-size: 34px;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .bio-layout {
+      display: grid;
+      grid-template-columns: 0.74fr 1.26fr;
+      gap: 70px;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .bio-title h2 {
+      margin-top: 28px;
+      font-size: 112px;
+    }
+    .bio-title p {
+      margin-top: 34px;
+      max-width: 560px;
+    }
+    .timeline {
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      background: rgba(245,240,228,0.24);
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 34px;
+      min-height: 132px;
+      padding: 24px 30px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .timeline-row .year {
+      font-family: var(--font-display);
+      font-size: 52px;
+      line-height: 1;
+      font-weight: 200;
+      color: var(--ink);
+    }
+    .timeline-row h3 {
+      font-size: 31px;
+      margin-bottom: 8px;
+    }
+    .timeline-row p {
+      font-size: 21px;
+      line-height: 1.36;
+    }
+
+    .social-layout {
+      display: grid;
+      grid-template-columns: 0.66fr 1.34fr;
+      gap: 52px;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .social-copy h2 {
+      margin-top: 26px;
+      font-size: 106px;
+    }
+    .social-copy p {
+      margin-top: 34px;
+      max-width: 610px;
+    }
+    .social-stack {
+      display: grid;
+      grid-template-columns: 1.52fr 0.48fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .social-x {
+      height: 690px;
+    }
+    .social-x img {
+      object-fit: cover;
+      object-position: 42% 0%;
+      background: #fff;
+    }
+    .social-card {
+      height: 690px;
+      background: var(--paper);
+    }
+    .social-card img {
+      object-fit: contain;
+      background: var(--paper);
+      transform: scale(1.18);
+    }
+
+    /* ===========================================
+       SLIDE LAYOUTS
+       =========================================== */
+    .cover {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 64px;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .cover-copy {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .cover h1 {
+      max-width: 860px;
+      margin-top: 118px;
+    }
+    .lead {
+      max-width: 650px;
+      margin-top: 42px;
+      font-size: 33px;
+      line-height: 1.32;
+    }
+    .cover-shot { height: 928px; }
+    .cover-shot img { object-position: left center; }
+
+    .statement {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .statement h2 {
+      align-self: center;
+      width: 1260px;
+      font-size: 124px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 74px;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .flow-stack {
+      border: 1px solid var(--line);
+      background: rgba(245,240,228,0.28);
+    }
+    .flow-step {
+      min-height: 154px;
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      align-items: center;
+      padding: 24px 36px;
+      border-bottom: 1px solid var(--line);
+    }
+    .flow-step:last-child { border-bottom: 0; }
+    .flow-step .idx {
+      font-family: var(--font-display);
+      font-size: 76px;
+      line-height: 1;
+      font-weight: 200;
+    }
+    .flow-step h3 { margin-bottom: 8px; }
+
+    .case-layout {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 64px;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .portrait-shot {
+      width: 520px;
+      height: 820px;
+      margin-left: 44px;
+      background: var(--paper);
+    }
+    .portrait-shot img {
+      object-fit: contain;
+      padding: 42px;
+      background: var(--paper);
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 52px;
+      padding-top: 42px;
+      margin-bottom: 92px;
+      border-top: 1px solid var(--line);
+      position: relative;
+      z-index: 2;
+    }
+    .metric {
+      font-family: var(--font-display);
+      font-size: 158px;
+      line-height: 0.9;
+      font-weight: 200;
+      color: var(--ink);
+    }
+
+    /* ===========================================
+       CONTROLS AND INLINE EDITING
+       =========================================== */
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      color: #fafadf;
+      background: rgba(17,17,15,0.82);
+      border: 1px solid rgba(250,250,223,0.2);
+      padding: 8px 12px;
+    }
+    .deck-controls button,
+    .edit-toggle {
+      appearance: none;
+      border: 1px solid rgba(250,250,223,0.34);
+      background: transparent;
+      color: #fafadf;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      height: 30px;
+      min-width: 34px;
+      cursor: pointer;
+    }
+    .progress {
+      width: 120px;
+      height: 1px;
+      background: rgba(250,250,223,0.25);
+    }
+    .progress i {
+      display: block;
+      height: 1px;
+      width: 0;
+      background: #fafadf;
+    }
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 84px;
+      height: 84px;
+      z-index: 10000;
+    }
+    .edit-toggle {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 10001;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(17,17,15,0.86);
+      transition: opacity 0.24s ease;
+    }
+    .edit-toggle.show,
+    .edit-toggle.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.editing .slide.visible [data-editable] {
+      outline: 1px dashed rgba(25,25,21,0.45);
+      outline-offset: 6px;
+      cursor: text;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+      <section class="slide active visible">
+        <div class="page">01 / 04</div>
+        <div class="cover">
+          <div class="cover-copy">
+            <div class="label-row reveal"><span>Cursor Project Intro</span><span>CoffeeHead build story</span></div>
+            <div>
+              <h1 class="reveal" data-editable>Cursor × CoffeeHead</h1>
+              <p class="lead reveal" data-editable>一个关于“用 AI 帮人记录风味”的产品故事，也是一段从设计师到独立 builder 的工作流分享。</p>
+            </div>
+            <p class="mono reveal" data-editable>5-page short intro · Monochrome layout with color assets</p>
+          </div>
+          <figure class="frame cover-shot reveal">
+            <img src="assets/app-store.png" alt="CoffeeHead App Store screenshot" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="page">02 / 04</div>
+        <div class="bio-layout">
+          <div class="bio-title">
+            <p class="kicker reveal">01 · Who I am</p>
+            <h2 class="reveal" data-editable>我是谁</h2>
+            <p class="reveal" data-editable>我之前在某硬件大厂，2022 年离开后尝试做户外运动平台创业，遇到资本寒冬。后来去考了滑雪教练、徒步领队等证，也开了设计工作室。</p>
+          </div>
+          <div class="timeline reveal">
+            <div class="timeline-row">
+              <div class="year">22</div>
+              <div>
+                <h3 data-editable>离开硬件大厂，开始创业</h3>
+                <p data-editable>之前在某硬件大厂工作，2022 年离开后想做一个户外运动平台，但刚好遇到资本寒冬。</p>
+              </div>
+            </div>
+            <div class="timeline-row">
+              <div class="year">OUT</div>
+              <div>
+                <h3 data-editable>转向户外现场经验</h3>
+                <p data-editable>去考了滑雪教练、徒步领队等证，把对运动和体验的理解从想法落到真实场景里。</p>
+              </div>
+            </div>
+            <div class="timeline-row">
+              <div class="year">DSN</div>
+              <div>
+                <h3 data-editable>开设计工作室</h3>
+                <p data-editable>服务的客户主要是深圳智能硬件厂商，从品牌、产品表达、用户体验到落地物料都参与过。</p>
+              </div>
+            </div>
+            <div class="timeline-row">
+              <div class="year">NOW</div>
+              <div>
+                <h3 data-editable>重新开始 build 产品</h3>
+                <p data-editable>服务客户之外，我开始把自己的兴趣、设计经验和 AI 工具结合起来，做更贴近个人体验的产品。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="page">03 / 04</div>
+        <div class="statement">
+          <div class="label-row reveal"><span>02 · What I am building</span><span>Personal taste memory</span></div>
+          <h2 class="reveal" data-editable>我在做什么：用 AI 帮人更好地记录自己的风味。</h2>
+          <div class="metric-row reveal">
+            <div>
+              <div class="metric">01</div>
+              <p data-editable>第一个产品是白噪音应用，先从小而完整的体验开始，练习从想法到上架。</p>
+            </div>
+            <div>
+              <div class="metric">02</div>
+              <p data-editable>现在的 CoffeeHead 是 AI 识别咖啡风味。下一步准备做鸡尾酒 / 红酒风味识别，让每个人拥有自己的风味档案。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="page">04 / 04</div>
+        <div class="social-layout">
+          <div class="social-copy">
+            <p class="kicker reveal">03 · Contact</p>
+            <h2 class="reveal" data-editable>在哪里联系我</h2>
+            <p class="reveal" data-editable>我会把产品 build、设计过程、咖啡风味记录和 AI 工具实践持续发在社交平台。也欢迎加入 CoffeeHeads 咖啡脑袋们，一起交流产品、AI 和咖啡。</p>
+          </div>
+          <div class="social-stack reveal">
+            <figure class="frame social-x">
+              <img src="assets/x-profile.png" alt="X profile screenshot" />
+            </figure>
+            <figure class="frame social-card">
+              <img src="assets/xiaohongshu-card.jpg" alt="Xiaohongshu profile QR card" />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="deck-controls" aria-label="Deck controls">
+    <button id="prevBtn" title="Previous slide">←</button>
+    <span id="counter">01 / 04</span>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    <button id="nextBtn" title="Next slide">→</button>
+  </div>
+  <div class="edit-hotzone" id="editHotzone"></div>
+  <button class="edit-toggle" id="editToggle" title="Edit mode (E)">EDIT</button>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.stage = document.getElementById("deckStage");
+        this.slides = Array.from(document.querySelectorAll(".slide"));
+        this.currentSlide = 0;
+        this.counter = document.getElementById("counter");
+        this.progressBar = document.getElementById("progressBar");
+        this.setupStageScale();
+        this.setupNavigation();
+        this.setupEditing();
+        const querySlide = new URLSearchParams(window.location.search).get("slide");
+        const initialSlide = querySlide ? Number(querySlide) - 1 : 0;
+        this.showSlide(Number.isFinite(initialSlide) ? initialSlide : 0);
+      }
+
+      setupStageScale() {
+        const scale = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener("resize", scale);
+      }
+
+      setupNavigation() {
+        document.getElementById("prevBtn").addEventListener("click", () => this.prev());
+        document.getElementById("nextBtn").addEventListener("click", () => this.next());
+        window.addEventListener("keydown", (event) => {
+          if (document.body.classList.contains("editing")) return;
+          if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); this.next(); }
+          if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); this.prev(); }
+        });
+        let startX = 0;
+        window.addEventListener("touchstart", (event) => { startX = event.changedTouches[0].clientX; }, { passive: true });
+        window.addEventListener("touchend", (event) => {
+          const dx = event.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 48) dx < 0 ? this.next() : this.prev();
+        }, { passive: true });
+      }
+
+      setupEditing() {
+        const editToggle = document.getElementById("editToggle");
+        const hotzone = document.getElementById("editHotzone");
+        let hideTimer = null;
+        const showButton = () => { window.clearTimeout(hideTimer); editToggle.classList.add("show"); };
+        const hideButton = () => { hideTimer = window.setTimeout(() => editToggle.classList.remove("show"), 400); };
+        hotzone.addEventListener("mouseenter", showButton);
+        hotzone.addEventListener("mouseleave", hideButton);
+        editToggle.addEventListener("mouseenter", showButton);
+        editToggle.addEventListener("mouseleave", hideButton);
+        editToggle.addEventListener("click", () => this.toggleEditing());
+        window.addEventListener("keydown", (event) => {
+          if (event.key.toLowerCase() === "e" && !event.metaKey && !event.ctrlKey) { event.preventDefault(); this.toggleEditing(); }
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") { event.preventDefault(); this.saveEdits(); }
+        });
+        document.querySelectorAll("[data-editable]").forEach((node, index) => {
+          const key = `cursor-deck-edit-${index}`;
+          const saved = localStorage.getItem(key);
+          if (saved) node.innerHTML = saved;
+          node.dataset.editKey = key;
+        });
+      }
+
+      toggleEditing() {
+        const isEditing = document.body.classList.toggle("editing");
+        document.getElementById("editToggle").classList.toggle("active", isEditing);
+        document.querySelectorAll("[data-editable]").forEach((node) => {
+          node.contentEditable = isEditing ? "true" : "false";
+        });
+        if (!isEditing) this.saveEdits();
+      }
+
+      saveEdits() {
+        document.querySelectorAll("[data-editable]").forEach((node) => {
+          localStorage.setItem(node.dataset.editKey, node.innerHTML);
+        });
+      }
+
+      showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === this.currentSlide);
+          slide.classList.toggle("visible", i === this.currentSlide);
+        });
+        const current = String(this.currentSlide + 1).padStart(2, "0");
+        const total = String(this.slides.length).padStart(2, "0");
+        this.counter.textContent = `${current} / ${total}`;
+        this.progressBar.style.width = `${((this.currentSlide + 1) / this.slides.length) * 100}%`;
+      }
+      next() { this.showSlide(this.currentSlide + 1); }
+      prev() { this.showSlide(this.currentSlide - 1); }
+    }
+    new SlidePresentation();
+  </script>
+</body>
+</html>
